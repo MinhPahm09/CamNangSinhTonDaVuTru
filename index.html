@@ -161,7 +161,10 @@
   .sheet-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
   .btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--line2)}
   .btn-ghost:hover{background:rgba(255,255,255,.12)}
-  .btn-danger{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.35);color:#ff9fb2}
+  .team{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .team-label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .members{font-weight:700;font-size:clamp(14px,2.2vw,16px);color:var(--text);text-align:center}
+  .members .sep{color:var(--yellow);margin:0 8px}
   .btn-primary{background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff}
 
   /* ===== FORM ===== */
@@ -207,6 +210,10 @@
   <span class="badge"><span class="dot"></span> Đã kết nối <b id="uniCount">25</b> vũ trụ song song</span>
   <h1>CẨM NANG SINH TỒN<br><span class="grad">ĐA VŨ TRỤ</span></h1>
   <p class="sub">Từ cháy nhà, lạc rừng, gặp gấu… cho đến quên bài tập, lỡ thả tim ảnh crush và bị mẹ gọi đầy đủ họ tên. Chọn tình huống, xem các cách sống sót và <b>bình chọn</b> cho cách bạn tin nhất!</p>
+  <div class="team">
+    <span class="team-label">👥 Thành viên nhóm</span>
+    <p class="members">Lã Nam Anh <span class="sep">•</span> Phạm Bùi Quang Minh <span class="sep">•</span> Hoàng Lê Hải Đăng <span class="sep">•</span> Đỗ Ngọc Gia Bảo</p>
+  </div>
   <div class="stats">
     <div class="stat"><b id="statSit">0</b><span>tình huống</span></div>
     <div class="stat"><b id="statVotes">0</b><span>lượt bình chọn</span></div>
@@ -271,7 +278,6 @@
       <div class="sheet-actions">
         <button class="btn btn-dice" id="dRandom"><span class="d">🎲</span> Tình huống khác</button>
         <button class="btn btn-ghost" id="dShare">🔗 Sao chép link</button>
-        <button class="btn btn-danger" id="dDelete" hidden>🗑️ Xoá tình huống này</button>
       </div>
     </div>
   </div>
@@ -755,7 +761,6 @@ function openDetail(id, push = true) {
   $("#dMeta").innerHTML = catTag(sit) + " " + dangerHTML(sit.danger);
   $("#dIntro").textContent = "🎬 " + (sit.intro || "Không có mô tả — tự tưởng tượng nhé!");
   $("#dNote").innerHTML = sit.note ? `<div class="notebox">${esc(sit.note)}</div>` : "";
-  $("#dDelete").hidden = !sit.custom;
   $("#dOpts").innerHTML = sit.options.map((o, i) => `
     <article class="opt" data-i="${i}">
       ${artHTML(o, sit, i)}
@@ -965,17 +970,6 @@ $("#dShare").addEventListener("click", async () => {
   const url = location.href.split("#")[0] + "#" + encodeURIComponent(currentId);
   try { await navigator.clipboard.writeText(url); toast("🔗 Đã sao chép link tình huống!"); }
   catch { prompt("Sao chép link này:", url); }
-});
-$("#dDelete").addEventListener("click", () => {
-  const sit = findSit(currentId);
-  if (!sit || !sit.custom) return;
-  if (!confirm(`Xoá tình huống “${sit.title}”?`)) return;
-  customs = customs.filter(s => s.id !== sit.id);
-  delete myVotes[sit.id];
-  save(LS_CUSTOM, customs); save(LS_VOTES, myVotes);
-  closeModal($("#detailModal"));
-  renderChips(); renderGrid();
-  toast("🗑️ Đã xoá tình huống");
 });
 document.querySelectorAll(".modal").forEach(m =>
   m.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(m); })
